@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Code Combat Pro</title>
+<style>
+body{
+    background:#121212;
+    color:white;
+    font-family:Arial;
+    text-align:center;
+}
+canvas{
+    background:#1f1f1f;
+    border:3px solid white;
+    margin-top:20px;
+}
+textarea{
+    width:500px;
+    height:120px;
+    margin-top:15px;
+    font-size:15px;
+}
+button{
+    padding:10px 20px;
+    font-size:16px;
+    margin-top:10px;
+    cursor:pointer;
+}
+.stats{
+    margin-top:10px;
+}
+</style>
+</head>
+<body>
+
+<h1>⚔️ Code Combat Pro</h1>
+
+<div class="stats">
+Level: <span id="level">1</span> |
+Hero HP: <span id="heroHP">100</span> |
+Enemy HP: <span id="enemyHP">100</span>
+</div>
+
+<canvas id="game" width="600" height="400"></canvas>
+
+<br>
+
+<textarea id="codeInput">
+moveRight();
+moveRight();
+moveDown();
+attack();
+</textarea>
+
+<br>
+<button onclick="runCode()">Run Code</button>
+
+<script>
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
+
+let level = 1;
+
+let hero = {
+    x: 50,
+    y: 50,
+    size: 30,
+    hp: 100
+};
+
+let enemy = {
+    x: 450,
+    y: 250,
+    size: 30,
+    hp: 100,
+    speed: 10
+};
+
+function updateStats(){
+    document.getElementById("heroHP").innerText = hero.hp;
+    document.getElementById("enemyHP").innerText = enemy.hp;
+    document.getElementById("level").innerText = level;
+}
+
+function draw(){
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+
+    // Hero
+    ctx.fillStyle="deepskyblue";
+    ctx.fillRect(hero.x,hero.y,hero.size,hero.size);
+
+    // Enemy
+    ctx.fillStyle="red";
+    ctx.fillRect(enemy.x,enemy.y,enemy.size,enemy.size);
+}
+
+function collision(a,b){
+    return a.x < b.x + b.size &&
+           a.x + a.size > b.x &&
+           a.y < b.y + b.size &&
+           a.y + a.size > b.y;
+}
+
+function moveRight(){ hero.x += 40; }
+function moveLeft(){ hero.x -= 40; }
+function moveUp(){ hero.y -= 40; }
+function moveDown(){ hero.y += 40; }
+
+function attack(){
+    if(collision(hero,enemy)){
+        enemy.hp -= 25;
+        alert("⚔️ Hit!");
+        if(enemy.hp <= 0){
+            levelUp();
+        }
+    }else{
+        alert("❌ Too far to attack!");
+    }
+    updateStats();
+}
+
+function enemyMove(){
+    if(enemy.x > hero.x) enemy.x -= enemy.speed;
+    if(enemy.x < hero.x) enemy.x += enemy.speed;
+    if(enemy.y > hero.y) enemy.y -= enemy.speed;
+    if(enemy.y < hero.y) enemy.y += enemy.speed;
+
+    if(collision(hero,enemy)){
+        hero.hp -= 10;
+        alert("💥 Enemy attacked you!");
+        if(hero.hp <= 0){
+            alert("💀 Game Over!");
+            resetGame();
+        }
+    }
+    updateStats();
+}
+
+function levelUp(){
+    alert("🎉 Level Complete!");
+    level++;
+    enemy.hp = 100 + (level * 20);
+    enemy.speed += 2;
+    enemy.x = 450;
+    enemy.y = 250;
+    hero.hp = 100;
+    hero.x = 50;
+    hero.y = 50;
+    updateStats();
+}
+
+function resetGame(){
+    level = 1;
+    hero.hp = 100;
+    enemy.hp = 100;
+    enemy.speed = 10;
+    hero.x = 50;
+    hero.y = 50;
+    enemy.x = 450;
+    enemy.y = 250;
+    updateStats();
+}
+
+function runCode(){
+    let userCode = document.getElementById("codeInput").value;
+    try{
+        eval(userCode);
+        enemyMove();
+        draw();
+    }catch(err){
+        alert("⚠️ Error in your code!");
+    }
+}
+
+updateStats();
+draw();
+</script>
+
+</body>
+</html>
